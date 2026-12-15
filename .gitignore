@@ -1,0 +1,5 @@
+*.o 
+*.exe 
+*.gch 
+.vscode/ 
+*.code-workspace
