@@ -110,7 +110,6 @@ Full GUI build (`snake.exe` with raylib) was also executed under **Dr. Memory** 
 
 ## Known issues / limitations
 
-* The best score is saved when a game ends, not if the window is closed in the middle of a game.
 * `highscore.txt` is shared between board sizes. A saved value higher than the current board allows (cols x rows x 10) is treated as invalid and ignored.
 * Only the Windows build has been tested.
 * Rapidly resizing or minimizing the window during active gameplay pauses rendering updates while delta time accumulates until the next frame; pressing `P` before minimizing is recommended.

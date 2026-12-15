@@ -239,7 +239,7 @@ static void test_highscore_file(void)
     assert(highscore_load(tmp, 4000) == 120);
     assert(highscore_load(tmp, 100) == 0); /* exceeds maxValid */
 
-    const char *badInputs[] = {"", "abc\n", "-50\n", "120abc\n", "999999999999999999999\n"};
+    const char *badInputs[] = {"", "abc\n", "-50\n", "120abc\n", "120\tbad\n", "999999999999999999999\n"};
     for (size_t i = 0; i < sizeof(badInputs) / sizeof(badInputs[0]); i++) {
         FILE *f = fopen(tmp, "w");
         assert(f != NULL);
@@ -247,7 +247,45 @@ static void test_highscore_file(void)
         fclose(f);
         assert(highscore_load(tmp, 4000) == 0);
     }
+
+    FILE *wsFile = fopen(tmp, "w");
+    assert(wsFile != NULL);
+    fputs("250\t \r\n", wsFile);
+    fclose(wsFile);
+    assert(highscore_load(tmp, 4000) == 250);
+
     remove(tmp);
+}
+
+static void test_save_highscore_on_exit(void)
+{
+    remove(HIGHSCORE_FILE);
+
+    Game *g = game_create(10, 10);
+    assert(g != NULL);
+    assert(g->highScore == 0);
+    assert(game_reset(g));
+
+    Vec2i h = g->snake->segments[0];
+    g->food->pos = (Vec2i){h.x + 1, h.y};
+    g->food->active = true;
+    advance_one_tick(g);
+    assert(g->state == STATE_PLAYING);
+    assert(g->score == SCORE_PER_FOOD);
+
+    /* Exiting mid-game via game_destroy() must persist the new record. */
+    game_destroy(g);
+    assert(highscore_load(HIGHSCORE_FILE, 100 * SCORE_PER_FOOD) == SCORE_PER_FOOD);
+
+    /* A subsequent lower score on exit must not overwrite the saved record. */
+    g = game_create(10, 10);
+    assert(g != NULL);
+    assert(g->highScore == SCORE_PER_FOOD);
+    assert(game_reset(g));
+    game_destroy(g);
+    assert(highscore_load(HIGHSCORE_FILE, 100 * SCORE_PER_FOOD) == SCORE_PER_FOOD);
+
+    remove(HIGHSCORE_FILE);
 }
 
 static void test_random_games_stress(void)
@@ -293,6 +331,7 @@ int main(void)
     test_food_and_full_board_win();
     test_pause_speed_and_restart();
     test_highscore_file();
+    test_save_highscore_on_exit();
     test_random_games_stress();
 
     if (hadFile) {
