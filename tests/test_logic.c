@@ -288,6 +288,76 @@ static void test_save_highscore_on_exit(void)
     remove(HIGHSCORE_FILE);
 }
 
+static void test_difficulty_names(void)
+{
+    assert(strcmp(game_difficulty_name(0), "Normal") == 0);
+    assert(strcmp(game_difficulty_name(1), "Fast") == 0);
+    assert(strcmp(game_difficulty_name(-1), "?") == 0);
+    assert(strcmp(game_difficulty_name(DIFFICULTY_COUNT), "?") == 0);
+}
+
+static void test_food_place_randomized_layouts(void)
+{
+    srand(12345);
+    const int widths[] = {5, 8, 10};
+    const int heights[] = {4, 6, 10};
+
+    Food *f = food_create();
+    assert(f != NULL);
+
+    for (size_t b = 0; b < sizeof(widths) / sizeof(widths[0]); b++) {
+        int cols = widths[b];
+        int rows = heights[b];
+        int total = cols * rows;
+
+        /* Build shuffled board coordinates to test varied densities cleanly. */
+        Vec2i *cells = malloc((size_t)total * sizeof(Vec2i));
+        assert(cells != NULL);
+        for (int y = 0; y < rows; y++) {
+            for (int x = 0; x < cols; x++) {
+                cells[y * cols + x] = (Vec2i){x, y};
+            }
+        }
+
+        for (int layout = 0; layout < 20; layout++) {
+            for (int i = total - 1; i > 0; i--) {
+                int j = rand() % (i + 1);
+                Vec2i tmp = cells[i];
+                cells[i] = cells[j];
+                cells[j] = tmp;
+            }
+
+            /* Cover sparse, mid-sized, and nearly-full boards. */
+            int len = (layout == 0) ? 1 : (layout == 1) ? total - 1 : 1 + rand() % (total - 1);
+            Snake *s = snake_create(cells[0], DIR_RIGHT, len);
+            assert(s != NULL);
+            for (int i = 0; i < len; i++) s->segments[i] = cells[i];
+
+            for (int trial = 0; trial < 25; trial++) {
+                assert(food_place(f, s, cols, rows));
+                assert(f->active);
+                assert(f->pos.x >= 0 && f->pos.x < cols);
+                assert(f->pos.y >= 0 && f->pos.y < rows);
+                assert(!snake_occupies(s, f->pos, false));
+            }
+            snake_destroy(s);
+        }
+
+        /* Full board must return false and deactivate food without hanging. */
+        Snake *full = snake_create(cells[0], DIR_RIGHT, total);
+        assert(full != NULL);
+        for (int i = 0; i < total; i++) full->segments[i] = cells[i];
+        f->active = true;
+        assert(!food_place(f, full, cols, rows));
+        assert(!f->active);
+        snake_destroy(full);
+
+        free(cells);
+    }
+
+    food_destroy(f);
+}
+
 static void test_random_games_stress(void)
 {
     srand(42);
@@ -332,6 +402,8 @@ int main(void)
     test_pause_speed_and_restart();
     test_highscore_file();
     test_save_highscore_on_exit();
+    test_difficulty_names();
+    test_food_place_randomized_layouts();
     test_random_games_stress();
 
     if (hadFile) {
