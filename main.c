@@ -32,9 +32,9 @@ int main(int argc, char **argv)
         return 1;
     }
 
-    int winW = cols * CELL_SIZE;
+    int winW = cols * CELL_SIZE + 2 * FRAME_SIZE;
     if (winW < MIN_WINDOW_WIDTH) winW = MIN_WINDOW_WIDTH;
-    int winH = rows * CELL_SIZE + HUD_HEIGHT;
+    int winH = rows * CELL_SIZE + HUD_HEIGHT + FRAME_SIZE;
     if (winH < 520) winH = 520;
 
     InitWindow(winW, winH, "Snake");
