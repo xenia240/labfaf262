@@ -22,6 +22,8 @@ void input_update(Game *g)
 
         case STATE_PAUSED:
             if (IsKeyPressed(KEY_P)) g->state = STATE_PLAYING;
+            if (IsKeyPressed(KEY_R)) game_reset(g);
+            if (IsKeyPressed(KEY_M)) g->state = STATE_MENU;
             break;
 
         case STATE_GAME_OVER:
