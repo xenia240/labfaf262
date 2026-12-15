@@ -19,7 +19,7 @@ int highscore_load(const char *path, int maxValid)
     errno = 0;
     long v = strtol(buf, &end, 10);
     if (end == buf || errno != 0 || v < 0 || v > maxValid) return 0;
-    while (*end == ' ' || *end == '\n' || *end == '\r') end++;
+    while (*end == ' ' || *end == '\t' || *end == '\n' || *end == '\r') end++;
     if (*end != '\0') return 0; /* trailing garbage */
     return (int)v;
 }
