@@ -75,8 +75,6 @@ Linux: `make` then `./snake` (needs raylib installed system-wide).
 
 ## Test checklist
 
-Fill in the "Observed result" column after running each test yourself.
-
 | \# | Test | Observed result |
 | --- | --- | --- |
 | 1 | Press opposite direction keys; press two turns rapidly between ticks | **Pass** — Immediate 180° turns are ignored; two rapid perpendicular turns queue and execute cleanly across consecutive ticks without self-collision. |
