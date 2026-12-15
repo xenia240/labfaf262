@@ -34,9 +34,19 @@ Game *game_create(int cols, int rows)
     return g;
 }
 
+static void save_high_score_if_record(Game *g)
+{
+    if (g->score > g->highScore) {
+        g->highScore = g->score;
+        g->newRecord = true;
+        highscore_save(HIGHSCORE_FILE, g->highScore);
+    }
+}
+
 void game_destroy(Game *g)
 {
     if (!g) return;
+    save_high_score_if_record(g);
     snake_destroy(g->snake);
     food_destroy(g->food);
     free(g);
@@ -67,11 +77,7 @@ bool game_reset(Game *g)
 static void finish(Game *g, GameStateId endState)
 {
     g->state = endState;
-    if (g->score > g->highScore) {
-        g->highScore = g->score;
-        g->newRecord = true;
-        highscore_save(HIGHSCORE_FILE, g->highScore);
-    }
+    save_high_score_if_record(g);
 }
 
 static void game_tick(Game *g)
