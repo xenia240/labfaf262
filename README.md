@@ -119,7 +119,7 @@ Full GUI build (`snake.exe` with raylib) was also executed under **Dr. Memory** 
 
 | Member | Implemented modules / functions | Tests performed |
 | --- | --- | --- |
-| **Darii Ana** | `common.h`, `snake.c/.h` (`snake_create`, `snake_destroy`, `snake_move`, `snake_grow`, turn queue, `snake_occupies`), core tick loop & collision detection in `game.c/.h`, and headless stress suite `tests/test_logic.c` | Turn-queue and 180° block verification (Test #1), dynamic `realloc` growth past capacity 4 and 8 (Test #2), wall/self-collision and 2x2 tail-chase edge cases (Tests #5–#7), `snake.exe 5 4` full-board win test (Test #8), and ASan/UBSan + Dr. Memory leak verification (Test #3) |
+| **Darii Ana** | `common.h`, `snake.c/.h` (`snake_create`, `snake_destroy`, `snake_move` with growth, turn queue, `snake_occupies`), core tick loop & collision detection in `game.c/.h`, and headless stress suite `tests/test_logic.c` | Turn-queue and 180° block verification (Test #1), dynamic `realloc` growth past capacity 4 and 8 (Test #2), wall/self-collision and 2x2 tail-chase edge cases (Tests #5–#7), `snake.exe 5 4` full-board win test (Test #8), and ASan/UBSan + Dr. Memory leak verification (Test #3) |
 | **Uzun Xenia** | `food.c/.h` (free-cell counting & placement), `highscore.c/.h` (file I/O & bounds validation), `input.c/.h`, `render.c/.h` (HUD, grid, alternating fruit sprites, menu/pause/end screens), speed progression in `game.c`, and `main.c` | Fruit scoring & length increment checks (Test #4), pause/resume/restart state resets (Test #9), missing and malformed `highscore.txt` validation (Tests #10–#11), and Normal/Fast speed scaling & 0.05s cap verification (Test #12) |
 
 

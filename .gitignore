@@ -4,3 +4,5 @@
 .vscode/
 *.code-workspace
 highscore.txt
+test_logic
+test_logic.exe

@@ -17,19 +17,23 @@ ifeq ($(OS),Windows_NT)
     MAKE = mingw32-make
     EXT = .exe
     LDLIBS = -lraylib -lopengl32 -lgdi32 -lwinmm
-    RM_CMD = del /Q *.o $(PROJECT_NAME).exe 2>nul
+    ifneq (,$(findstring sh,$(notdir $(SHELL))))
+        RM_CMD = rm -f *.o $(PROJECT_NAME).exe test_logic.exe
+    else
+        RM_CMD = del /Q *.o $(PROJECT_NAME).exe test_logic.exe 2>nul
+    endif
 else
     RAYLIB_PATH = /usr/local
     INCLUDE_PATHS = -I. -I/usr/local/include
     LDFLAGS = -L. -L/usr/local/lib
     LDLIBS = -lraylib -lGL -lm -lpthread -ldl -lrt -lX11
-    RM_CMD = rm -f *.o $(PROJECT_NAME)
+    RM_CMD = rm -f *.o $(PROJECT_NAME) test_logic
 endif
 
 SRC  = $(wildcard *.c)
 OBJS = $(SRC:.c=.o)
 
-.PHONY: all clean
+.PHONY: all clean test
 
 all: $(PROJECT_NAME)$(EXT)
 
@@ -38,6 +42,10 @@ $(PROJECT_NAME)$(EXT): $(OBJS)
 
 %.o: %.c
 	$(CC) -c $< -o $@ $(CFLAGS) $(INCLUDE_PATHS)
+
+test: tests/test_logic.c game.c snake.c food.c highscore.c
+	$(CC) $(CFLAGS) -I. tests/test_logic.c game.c snake.c food.c highscore.c -o test_logic$(EXT)
+	./test_logic$(EXT)
 
 clean:
 	$(RM_CMD)
