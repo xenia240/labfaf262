@@ -135,7 +135,7 @@ void render_draw(const Game *g)
 
     switch (g->state) {
         case STATE_PAUSED:
-            overlay("PAUSED", YELLOW, "Press P to resume", NULL);
+            overlay("PAUSED", YELLOW, "P = resume    R = restart    M = menu", NULL);
             break;
         case STATE_GAME_OVER:
             overlay("GAME OVER", RED, TextFormat("Score: %d%s", g->score, g->newRecord ? "  - NEW HIGH SCORE!" : ""),
