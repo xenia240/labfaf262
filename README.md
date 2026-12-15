@@ -36,8 +36,8 @@ Linux: `make` then `./snake` (needs raylib installed system-wide).
 | 1 / 2 or Up / Down (menu) | Choose starting speed (Normal / Fast) |
 | Enter / Space (menu) | Start |
 | P | Pause / resume |
-| R or Enter (game over / win) | Restart without relaunching |
-| M (game over / win) | Back to menu |
+| R (paused) or R / Enter (game over / win) | Restart without relaunching |
+| M (paused / game over / win) | Back to menu |
 | Esc | Quit |
 
 ## Rules implemented
